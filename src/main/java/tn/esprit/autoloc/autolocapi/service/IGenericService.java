@@ -2,17 +2,14 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import java.util.List;
 
-public interface IGenericService<T, ID> {
-
-    boolean check(T entity, boolean isNew);
-
-    T create(T entity);
-
-    T findById(ID id);
-
-    List<T> findAll();
-
-    T update(ID id, T entity);
-
-    void deleteById(ID id);
+/**
+ * Interface générique complète — regroupe les 3 interfaces :
+ * - IReadGenericService  : findById, findAll
+ * - IWriteGenericService : create, update, deleteById
+ * - ICheckGenericService : check
+ */
+public interface IGenericService<T, ID>
+        extends IReadGenericService<T, ID>,
+                IWriteGenericService<T, ID>,
+                ICheckGenericService<T, ID> {
 }

@@ -1,16 +1,39 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeStrategie;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+
+import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
         implements IVehiculeService {
 
-    public VehiculeServiceImpl(IVehiculeRepository repository) {
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+
+    /**
+     * Pattern Strategy + Spring IoC (Chap8 GoF + Chap7 SOLID OCP)
+     * Spring injecte automatiquement toutes les stratégies dans la Map
+     * grâce aux @Component("STANDARD"), @Component("WEEKEND"), @Component("LONGUE_DUREE")
+     */
+    @Autowired
+    private Map<String, VehiculeStrategie> vehiculeStrategieOffres;
+
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                                IAgenceRepository agenceRepository,
+                                IEquipementRepository equipementRepository) {
         super(repository);
+        this.agenceRepository = agenceRepository;
+        this.equipementRepository = equipementRepository;
     }
 
     @Override
@@ -23,16 +46,58 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
             && v.getTarifJournalier() != null;
     }
 
-    @Override protected String getEntityName() { return "Vehicule"; }
-    @Override protected Long getId(Vehicule v) { return v.getIdVehicule(); }
+    @Override public String getEntityName() { return "Vehicule"; }
+    @Override public Long getId(Vehicule v) { return v.getIdVehicule(); }
 
     @Override
-    protected void setFields(Vehicule source, Vehicule target) {
-        target.setImmatriculation(source.getImmatriculation());
-        target.setMarque(source.getMarque());
-        target.setModele(source.getModele());
-        target.setCategorie(source.getCategorie());
-        target.setStatut(source.getStatut());
-        target.setTarifJournalier(source.getTarifJournalier());
+    public void setFields(Vehicule existingEntity, Vehicule entity) {
+        existingEntity.setImmatriculation(entity.getImmatriculation());
+        existingEntity.setMarque(entity.getMarque());
+        existingEntity.setModele(entity.getModele());
+        existingEntity.setCategorie(entity.getCategorie());
+        existingEntity.setStatut(entity.getStatut());
+        existingEntity.setTarifJournalier(entity.getTarifJournalier());
+    }
+
+    @Override
+    public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
+        return vehiculeStrategieOffres
+                .get(offre.toString())
+                .calcul(vehicule.getTarifJournalier(), nbJours);
+    }
+
+    @Override
+    public Vehicule desaffecte(Long id) {
+        var vehicule = findById(id);
+        vehicule.setAgence(null);
+        return repository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule affecte(Long id, Long idAgence) {
+        var vehicule = findById(id);
+        var agence = agenceRepository.findById(idAgence)
+                .orElseThrow();
+        vehicule.setAgence(agence);
+        return repository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule affecteEquipement(Long idVehicule, Long idEquipement) {
+        var vehicule = findById(idVehicule);
+        var equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow();
+        // ManyToMany : ajouter dans la collection côté propriétaire (Vehicule)
+        vehicule.getEquipements().add(equipement);
+        return repository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule desaffecteEquipement(Long idVehicule, Long idEquipement) {
+        var vehicule = findById(idVehicule);
+        var equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow();
+        vehicule.getEquipements().remove(equipement);
+        return repository.save(vehicule);
     }
 }

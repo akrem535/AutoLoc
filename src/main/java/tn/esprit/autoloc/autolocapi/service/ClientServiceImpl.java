@@ -23,19 +23,19 @@ public class ClientServiceImpl extends GenericServiceImpl<Client, Long>
             && c.getDateExpirationPermis() != null;
     }
 
-    @Override protected String getEntityName() { return "Client"; }
-    @Override protected Long getId(Client c) { return c.getIdClient(); }
+    @Override public String getEntityName() { return "Client"; }
+    @Override public Long getId(Client c) { return c.getIdClient(); }
 
     @Override
-    protected void setFields(Client source, Client target) {
-        target.setNom(source.getNom());
-        target.setPrenom(source.getPrenom());
-        target.setCin(source.getCin());
-        target.setEmail(source.getEmail());
-        target.setTelephone(source.getTelephone());
-        target.setAdresse(source.getAdresse());
-        target.setDateNaissance(source.getDateNaissance());
-        target.setNumeroPermis(source.getNumeroPermis());
-        target.setDateExpirationPermis(source.getDateExpirationPermis());
+    public void setFields(Client existingEntity, Client entity) {
+        existingEntity.setNom(entity.getNom());
+        existingEntity.setPrenom(entity.getPrenom());
+        existingEntity.setCin(entity.getCin());
+        existingEntity.setEmail(entity.getEmail());
+        existingEntity.setTelephone(entity.getTelephone());
+        existingEntity.setAdresse(entity.getAdresse());
+        existingEntity.setDateNaissance(entity.getDateNaissance());
+        existingEntity.setNumeroPermis(entity.getNumeroPermis());
+        existingEntity.setDateExpirationPermis(entity.getDateExpirationPermis());
     }
 }

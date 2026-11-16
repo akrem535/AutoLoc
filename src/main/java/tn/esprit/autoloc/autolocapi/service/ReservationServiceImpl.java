@@ -20,14 +20,14 @@ public class ReservationServiceImpl extends GenericServiceImpl<Reservation, Long
             && r.getStatut() != null;
     }
 
-    @Override protected String getEntityName() { return "Reservation"; }
-    @Override protected Long getId(Reservation r) { return r.getIdReservation(); }
+    @Override public String getEntityName() { return "Reservation"; }
+    @Override public Long getId(Reservation r) { return r.getIdReservation(); }
 
     @Override
-    protected void setFields(Reservation source, Reservation target) {
-        target.setDateDebut(source.getDateDebut());
-        target.setDateFin(source.getDateFin());
-        target.setMontantTotal(source.getMontantTotal());
-        target.setStatut(source.getStatut());
+    public void setFields(Reservation existingEntity, Reservation entity) {
+        existingEntity.setDateDebut(entity.getDateDebut());
+        existingEntity.setDateFin(entity.getDateFin());
+        existingEntity.setMontantTotal(entity.getMontantTotal());
+        existingEntity.setStatut(entity.getStatut());
     }
 }

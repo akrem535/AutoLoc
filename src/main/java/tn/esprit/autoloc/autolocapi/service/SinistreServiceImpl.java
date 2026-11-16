@@ -21,15 +21,15 @@ public class SinistreServiceImpl extends GenericServiceImpl<Sinistre, Long>
             && s.getPrisEnChargeAssurance() != null;
     }
 
-    @Override protected String getEntityName() { return "Sinistre"; }
-    @Override protected Long getId(Sinistre s) { return s.getIdSinistre(); }
+    @Override public String getEntityName() { return "Sinistre"; }
+    @Override public Long getId(Sinistre s) { return s.getIdSinistre(); }
 
     @Override
-    protected void setFields(Sinistre source, Sinistre target) {
-        target.setDateSinistre(source.getDateSinistre());
-        target.setDescription(source.getDescription());
-        target.setCoutReparation(source.getCoutReparation());
-        target.setPrisEnChargeAssurance(source.getPrisEnChargeAssurance());
-        target.setReferenceAssurance(source.getReferenceAssurance());
+    public void setFields(Sinistre existingEntity, Sinistre entity) {
+        existingEntity.setDateSinistre(entity.getDateSinistre());
+        existingEntity.setDescription(entity.getDescription());
+        existingEntity.setCoutReparation(entity.getCoutReparation());
+        existingEntity.setPrisEnChargeAssurance(entity.getPrisEnChargeAssurance());
+        existingEntity.setReferenceAssurance(entity.getReferenceAssurance());
     }
 }

@@ -21,16 +21,16 @@ public class EntretienServiceImpl extends GenericServiceImpl<Entretien, Long>
             && Utils.isNotEmpty(e.getPrestataire());
     }
 
-    @Override protected String getEntityName() { return "Entretien"; }
-    @Override protected Long getId(Entretien e) { return e.getIdEntretien(); }
+    @Override public String getEntityName() { return "Entretien"; }
+    @Override public Long getId(Entretien e) { return e.getIdEntretien(); }
 
     @Override
-    protected void setFields(Entretien source, Entretien target) {
-        target.setType(source.getType());
-        target.setDateEntretien(source.getDateEntretien());
-        target.setCout(source.getCout());
-        target.setDescription(source.getDescription());
-        target.setPrestataire(source.getPrestataire());
-        target.setProchaineEcheance(source.getProchaineEcheance());
+    public void setFields(Entretien existingEntity, Entretien entity) {
+        existingEntity.setType(entity.getType());
+        existingEntity.setDateEntretien(entity.getDateEntretien());
+        existingEntity.setCout(entity.getCout());
+        existingEntity.setDescription(entity.getDescription());
+        existingEntity.setPrestataire(entity.getPrestataire());
+        existingEntity.setProchaineEcheance(entity.getProchaineEcheance());
     }
 }

@@ -22,17 +22,17 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long>
             && c.getStatut() != null;
     }
 
-    @Override protected String getEntityName() { return "Contrat"; }
-    @Override protected Long getId(Contrat c) { return c.getIdContrat(); }
+    @Override public String getEntityName() { return "Contrat"; }
+    @Override public Long getId(Contrat c) { return c.getIdContrat(); }
 
     @Override
-    protected void setFields(Contrat source, Contrat target) {
-        target.setNumeroContrat(source.getNumeroContrat());
-        target.setDateDebut(source.getDateDebut());
-        target.setDateFin(source.getDateFin());
-        target.setKilometrageDepart(source.getKilometrageDepart());
-        target.setKilometrageRetour(source.getKilometrageRetour());
-        target.setMontantTotal(source.getMontantTotal());
-        target.setStatut(source.getStatut());
+    public void setFields(Contrat existingEntity, Contrat entity) {
+        existingEntity.setNumeroContrat(entity.getNumeroContrat());
+        existingEntity.setDateDebut(entity.getDateDebut());
+        existingEntity.setDateFin(entity.getDateFin());
+        existingEntity.setKilometrageDepart(entity.getKilometrageDepart());
+        existingEntity.setKilometrageRetour(entity.getKilometrageRetour());
+        existingEntity.setMontantTotal(entity.getMontantTotal());
+        existingEntity.setStatut(entity.getStatut());
     }
 }

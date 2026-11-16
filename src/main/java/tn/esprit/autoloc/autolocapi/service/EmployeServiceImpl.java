@@ -24,18 +24,18 @@ public class EmployeServiceImpl extends GenericServiceImpl<Employe, Long>
             && e.getSalaire() != null;
     }
 
-    @Override protected String getEntityName() { return "Employe"; }
-    @Override protected Long getId(Employe e) { return e.getIdEmploye(); }
+    @Override public String getEntityName() { return "Employe"; }
+    @Override public Long getId(Employe e) { return e.getIdEmploye(); }
 
     @Override
-    protected void setFields(Employe source, Employe target) {
-        target.setNom(source.getNom());
-        target.setPrenom(source.getPrenom());
-        target.setCin(source.getCin());
-        target.setEmail(source.getEmail());
-        target.setTelephone(source.getTelephone());
-        target.setPoste(source.getPoste());
-        target.setDateEmbauche(source.getDateEmbauche());
-        target.setSalaire(source.getSalaire());
+    public void setFields(Employe existingEntity, Employe entity) {
+        existingEntity.setNom(entity.getNom());
+        existingEntity.setPrenom(entity.getPrenom());
+        existingEntity.setCin(entity.getCin());
+        existingEntity.setEmail(entity.getEmail());
+        existingEntity.setTelephone(entity.getTelephone());
+        existingEntity.setPoste(entity.getPoste());
+        existingEntity.setDateEmbauche(entity.getDateEmbauche());
+        existingEntity.setSalaire(entity.getSalaire());
     }
 }

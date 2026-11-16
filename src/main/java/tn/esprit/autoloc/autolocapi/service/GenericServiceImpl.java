@@ -13,14 +13,9 @@ public abstract class GenericServiceImpl<T, ID> implements IGenericService<T, ID
         this.repository = repository;
     }
 
-    /** Retourne le nom de l'entité (pour les messages d'erreur). */
-    protected abstract String getEntityName();
-
-    /** Retourne l'identifiant d'une entité. */
-    protected abstract ID getId(T entity);
-
-    /** Copie les champs de 'source' vers 'target'. */
-    protected abstract void setFields(T source, T target);
+    public abstract String getEntityName();
+    public abstract ID getId(T entity);
+    public abstract void setFields(T existingEntity, T entity);
 
     @Override
     public T create(T entity) {
@@ -54,7 +49,7 @@ public abstract class GenericServiceImpl<T, ID> implements IGenericService<T, ID
             throw new IllegalArgumentException(
                 "Les données de " + getEntityName() + " sont invalides");
         }
-        setFields(entity, existing);
+        setFields(existing, entity);
         return repository.save(existing);
     }
 

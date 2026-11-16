@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -42,8 +43,21 @@ public class Employe {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal salaire;
 
-    // Suppression agence n'implique pas suppression des employés (pas de cascade delete)
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "id_agence")
+    @JsonIgnore
     private Agence agence;
+
+    // ── Symétrisation (Chap9) ──────────────────────────────────────────────
+    public void assignAgence(Agence agence) {
+        this.agence = agence;
+        agence.getEmployes().add(this);
+    }
+
+    public void unassignAgence() {
+        if (this.agence != null) {
+            this.agence.getEmployes().remove(this);
+            this.agence = null;
+        }
+    }
 }

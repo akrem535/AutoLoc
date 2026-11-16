@@ -21,6 +21,9 @@ public class Equipement {
     @Column(nullable = false, length = 100)
     private String nom;
 
+    @Column(length = 100)
+    private String libelle;
+
     @Column(length = 300)
     private String description;
 

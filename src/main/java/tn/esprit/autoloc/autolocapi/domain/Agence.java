@@ -1,8 +1,8 @@
 package tn.esprit.autoloc.autolocapi.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,12 +34,14 @@ public class Agence {
     @Column(length = 100)
     private String email;
 
-    
+    // Q11 — champ mappé entier effectif
+    @Column
+    private Integer effectif = 0;
+
     @JsonIgnore
     @OneToMany(mappedBy = "agence", fetch = FetchType.EAGER,
                cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<Vehicule> vehicules = new ArrayList<>();
-
 
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY,
                cascade = {CascadeType.PERSIST, CascadeType.MERGE})
