@@ -52,6 +52,8 @@ public class Contrat {
     private List<Paiement> paiements = new ArrayList<>();
 
     @PrePersist
+    // S8688 desactivee : LocalDateTime.now() est acceptable dans un callback @PrePersist (faux positif)
+    @SuppressWarnings("java:S8688")
     protected void onCreate() {
         dateCreation = LocalDateTime.now();
     }

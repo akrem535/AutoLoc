@@ -2,7 +2,9 @@ package tn.esprit.autoloc.autolocapi;
 
 public class Utils {
 
-    private Utils() {}
+    private Utils() {
+        // Constructeur prive intentionnellement vide : empeche l'instanciation de la classe utilitaire
+    }
 
     /**
      * Retourne true si la chaîne est non nulle et non vide (après trim).
