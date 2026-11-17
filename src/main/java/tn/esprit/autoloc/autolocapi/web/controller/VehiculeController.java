@@ -50,25 +50,21 @@ public class VehiculeController {
         vehiculeService.deleteById(id);
     }
 
-    // http://localhost:8082/api/vehicules/desaffecte/{id}
     @PutMapping("/desaffecte/{id}")
     public Vehicule desaffecte(@PathVariable Long id) {
         return vehiculeService.desaffecte(id);
     }
 
-    // http://localhost:8082/api/vehicules/affecte/{id}/{idAgence}
     @PutMapping("/affecte/{id}/{idAgence}")
     public Vehicule affecte(@PathVariable Long id, @PathVariable Long idAgence) {
         return vehiculeService.affecte(id, idAgence);
     }
 
-    // http://localhost:8082/api/vehicules/affecte-equipement/{id}/{idEquipement}
     @PutMapping("/affecte-equipement/{id}/{idEquipement}")
     public Vehicule affecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
         return vehiculeService.affecteEquipement(id, idEquipement);
     }
 
-    // http://localhost:8082/api/vehicules/desaffecte-equipement/{id}/{idEquipement}
     @PutMapping("/desaffecte-equipement/{id}/{idEquipement}")
     public Vehicule desaffecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
         return vehiculeService.desaffecteEquipement(id, idEquipement);

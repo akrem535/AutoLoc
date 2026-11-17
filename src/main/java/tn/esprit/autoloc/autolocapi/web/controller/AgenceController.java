@@ -58,7 +58,6 @@ public class AgenceController {
         return agenceService.simuler(agence, nbJours, offre);
     }
 
-    // http://localhost:8082/api/agences/ajouter-employes/{agence-id}
     @Operation(description = "Ajouter une liste d'employés à une agence")
     @PutMapping("/ajouter-employes/{agence-id}")
     public Agence ajouterEmployes(@PathVariable("agence-id") Long agenceId,
