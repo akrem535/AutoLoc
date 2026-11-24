@@ -9,6 +9,8 @@ import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.io.ISimuler;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
 
 import java.util.List;
 
@@ -19,13 +21,16 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
 
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
+    private final AgenceMapper agenceMapper;
 
     public AgenceServiceImpl(IAgenceRepository repository,
                               IVehiculeService vehiculeService,
-                              IEmployeService employeService) {
+                              IEmployeService employeService,
+                              AgenceMapper agenceMapper) {
         super(repository);
         this.vehiculeService = vehiculeService;
         this.employeService = employeService;
+        this.agenceMapper = agenceMapper;
     }
 
     @Override
@@ -51,8 +56,18 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
+    public List<AgenceDTO> findAllDTO() {
+        return agenceMapper.toDTOList(repository.findAll());
+    }
+
+    @Override
+    public AgenceDTO findByIdDTO(Long id) {
+        return agenceMapper.toDTO(super.findById(id));
+    }
+
+    @Override
     public boolean hasVehicules(Long id) {
-        Agence agence = findById(id);
+        Agence agence = super.findById(id);
         return agence.getVehicules() != null
                 && !agence.getVehicules().isEmpty();
     }
@@ -74,24 +89,15 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         return rapport.toString();
     }
 
-    /**
-     * Q12 — Met à jour une agence en ajoutant une liste de nouveaux employés :
-     * 1. Met à jour d'abord l'agence
-     * 2. Utilise le service des employés pour insérer les employés
-     * 3. Met à jour le champ effectif avec la taille de la liste des employés
-     */
     @Override
     public Agence ajouterEmployes(Long idAgence, List<Employe> employes) {
-        // 1. Mettre à jour d'abord l'agence
-        Agence agence = findById(idAgence);
+        Agence agence = super.findById(idAgence);
 
-        // 2. Insérer les employés via le service des employés + symétrisation
         for (Employe employe : employes) {
             employe.assignAgence(agence);
             employeService.create(employe);
         }
 
-        // 3. Mettre à jour l'effectif avec la taille de la liste
         int effectifActuel = agence.getEffectif() != null ? agence.getEffectif() : 0;
         agence.setEffectif(effectifActuel + employes.size());
 

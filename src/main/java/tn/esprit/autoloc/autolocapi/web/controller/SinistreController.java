@@ -4,8 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Sinistre;
 import tn.esprit.autoloc.autolocapi.service.ISinistreService;
+import tn.esprit.autoloc.autolocapi.web.dto.SinistreDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.SinistreMapper;
 
 import java.util.List;
 
@@ -16,29 +17,32 @@ import java.util.List;
 public class SinistreController {
 
     private final ISinistreService sinistreService;
+    private final SinistreMapper sinistreMapper;
 
     @Operation(description = "Récupérer tous les sinistres de la base de données")
     @GetMapping("/retrieve-all-sinistres")
-    public List<Sinistre> getSinistres() {
-        return sinistreService.findAll();
+    public List<SinistreDTO> getSinistres() {
+        return sinistreMapper.toDTOList(sinistreService.findAll());
     }
 
     @Operation(description = "Récupérer un sinistre par son identifiant")
     @GetMapping("/retrieve-sinistre/{sinistre-id}")
-    public Sinistre retrieveSinistre(@PathVariable("sinistre-id") Long sinistreId) {
-        return sinistreService.findById(sinistreId);
+    public SinistreDTO retrieveSinistre(@PathVariable("sinistre-id") Long sinistreId) {
+        return sinistreMapper.toDTO(sinistreService.findById(sinistreId));
     }
 
     @Operation(description = "Ajouter un nouveau sinistre")
     @PostMapping("/add-sinistre")
-    public Sinistre addSinistre(@RequestBody Sinistre sinistre) {
-        return sinistreService.create(sinistre);
+    public SinistreDTO addSinistre(@RequestBody SinistreDTO sinistreDTO) {
+        return sinistreMapper.toDTO(sinistreService.create(sinistreMapper.fromDTO(sinistreDTO)));
     }
 
     @Operation(description = "Modifier un sinistre existant")
     @PutMapping("/modify-sinistre")
-    public Sinistre modifySinistre(@RequestBody Sinistre sinistre) {
-        return sinistreService.update(sinistre.getIdSinistre(), sinistre);
+    public SinistreDTO modifySinistre(@RequestBody SinistreDTO sinistreDTO) {
+        return sinistreMapper.toDTO(
+                sinistreService.update(sinistreDTO.getIdSinistre(),
+                        sinistreMapper.fromDTO(sinistreDTO)));
     }
 
     @Operation(description = "Supprimer un sinistre par son identifiant")

@@ -12,6 +12,8 @@ import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,12 +31,14 @@ class AgenceServiceImplTest {
     private IVehiculeService vehiculeService;
     @Mock
     private IEmployeService employeService;
+    @Mock
+    private AgenceMapper agenceMapper;
 
     private AgenceServiceImpl agenceService;
 
     @BeforeEach
     void setUp() {
-        agenceService = new AgenceServiceImpl(agenceRepository, vehiculeService, employeService);
+        agenceService = new AgenceServiceImpl(agenceRepository, vehiculeService, employeService, agenceMapper);
     }
 
     private Agence validAgence() {
@@ -68,8 +72,10 @@ class AgenceServiceImplTest {
 
     @Test
     void create_shouldThrow_whenAgenceIsInvalid() {
+        Agence invalidAgence = new Agence();
+
         assertThrows(IllegalArgumentException.class,
-                () -> agenceService.create(new Agence()));
+                () -> agenceService.create(invalidAgence));
         verify(agenceRepository, never()).save(any());
     }
 
@@ -77,23 +83,29 @@ class AgenceServiceImplTest {
     void findById_shouldReturnAgence_whenExists() {
         Agence a = validAgence();
         a.setIdAgence(1L);
+        AgenceDTO dto = new AgenceDTO();
+        dto.setIdAgence(1L);
         when(agenceRepository.findById(1L)).thenReturn(Optional.of(a));
+        when(agenceMapper.toDTO(a)).thenReturn(dto);
 
-        assertSame(a, agenceService.findById(1L));
+        assertEquals(dto, agenceService.findByIdDTO(1L));
     }
 
     @Test
     void findById_shouldThrow_whenNotFound() {
         when(agenceRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> agenceService.findById(99L));
+        assertThrows(ResourceNotFoundException.class, () -> agenceService.findByIdDTO(99L));
     }
 
     @Test
     void findAll_shouldReturnAllAgences() {
-        when(agenceRepository.findAll()).thenReturn(List.of(validAgence(), validAgence()));
+        List<Agence> agences = List.of(validAgence(), validAgence());
+        List<AgenceDTO> dtos = List.of(new AgenceDTO(), new AgenceDTO());
+        when(agenceRepository.findAll()).thenReturn(agences);
+        when(agenceMapper.toDTOList(agences)).thenReturn(dtos);
 
-        assertEquals(2, agenceService.findAll().size());
+        assertEquals(2, agenceService.findAllDTO().size());
     }
 
     @Test
@@ -115,9 +127,10 @@ class AgenceServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(agenceRepository.findById(1L)).thenReturn(Optional.empty());
+        Agence agence = validAgence();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> agenceService.update(1L, validAgence()));
+                () -> agenceService.update(1L, agence));
     }
 
     @Test
@@ -179,8 +192,8 @@ class AgenceServiceImplTest {
         Vehicule v2 = new Vehicule();
         a.getVehicules().add(v1);
         a.getVehicules().add(v2);
-        when(vehiculeService.calculTarif(eq(v1), eq(3), eq(VehiculeOffre.STANDARD))).thenReturn(100.0);
-        when(vehiculeService.calculTarif(eq(v2), eq(3), eq(VehiculeOffre.STANDARD))).thenReturn(200.0);
+        when(vehiculeService.calculTarif(v1, 3, VehiculeOffre.STANDARD)).thenReturn(100.0);
+        when(vehiculeService.calculTarif(v2, 3, VehiculeOffre.STANDARD)).thenReturn(200.0);
 
         String rapport = agenceService.simuler(a, 3, VehiculeOffre.STANDARD);
 

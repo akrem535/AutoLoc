@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 import tn.esprit.autoloc.autolocapi.calcul.LongueDureeTarifStrategy;
 import tn.esprit.autoloc.autolocapi.calcul.StandardTarifStrategy;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
@@ -44,12 +43,12 @@ class VehiculeServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        vehiculeService = new VehiculeServiceImpl(vehiculeRepository, agenceRepository, equipementRepository);
         Map<String, VehiculeStrategie> strategies = new HashMap<>();
-        strategies.put(VehiculeOffre.STANDARD.name(), new StandardTarifStrategy());
-        strategies.put(VehiculeOffre.WEEKEND.name(), new WeekendTarifStrategy());
-        strategies.put(VehiculeOffre.LONGUE_DUREE.name(), new LongueDureeTarifStrategy());
-        ReflectionTestUtils.setField(vehiculeService, "vehiculeStrategieOffres", strategies);
+        strategies.put("standard", new StandardTarifStrategy());
+        strategies.put("weekend", new WeekendTarifStrategy());
+        strategies.put("longueDuree", new LongueDureeTarifStrategy());
+        vehiculeService = new VehiculeServiceImpl(
+                vehiculeRepository, agenceRepository, equipementRepository, strategies);
     }
 
     private Vehicule validVehicule() {
@@ -85,8 +84,10 @@ class VehiculeServiceImplTest {
 
     @Test
     void create_shouldThrow_whenVehiculeIsInvalid() {
+        Vehicule invalidVehicule = new Vehicule();
+
         assertThrows(IllegalArgumentException.class,
-                () -> vehiculeService.create(new Vehicule()));
+                () -> vehiculeService.create(invalidVehicule));
         verify(vehiculeRepository, never()).save(any());
     }
 
@@ -132,9 +133,10 @@ class VehiculeServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(vehiculeRepository.findById(1L)).thenReturn(Optional.empty());
+        Vehicule vehicule = validVehicule();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> vehiculeService.update(1L, validVehicule()));
+                () -> vehiculeService.update(1L, vehicule));
     }
 
     @Test
@@ -142,9 +144,10 @@ class VehiculeServiceImplTest {
         Vehicule existing = validVehicule();
         existing.setIdVehicule(1L);
         when(vehiculeRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Vehicule invalidVehicule = new Vehicule();
 
         assertThrows(IllegalArgumentException.class,
-                () -> vehiculeService.update(1L, new Vehicule()));
+                () -> vehiculeService.update(1L, invalidVehicule));
         verify(vehiculeRepository, never()).save(any());
     }
 

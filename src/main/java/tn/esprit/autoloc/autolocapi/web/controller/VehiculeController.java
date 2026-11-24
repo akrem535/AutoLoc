@@ -5,8 +5,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeMapper;
 
 import java.util.List;
 
@@ -17,30 +18,32 @@ import java.util.List;
 public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
+    private final VehiculeMapper vehiculeMapper;
 
     @Operation(summary = "Récupérer tous les véhicules")
     @GetMapping
-    public List<Vehicule> getVehicules() {
-        return vehiculeService.findAll();
+    public List<VehiculeDTO> getVehicules() {
+        return vehiculeMapper.toDTOList(vehiculeService.findAll());
     }
 
     @Operation(summary = "Récupérer un véhicule par son id")
     @GetMapping("/{id}")
-    public Vehicule retrieveVehicule(@PathVariable Long id) {
-        return vehiculeService.findById(id);
+    public VehiculeDTO retrieveVehicule(@PathVariable Long id) {
+        return vehiculeMapper.toDTO(vehiculeService.findById(id));
     }
 
     @Operation(summary = "Ajouter un véhicule")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule create(@RequestBody Vehicule vehicule) {
-        return vehiculeService.create(vehicule);
+    public VehiculeDTO create(@RequestBody VehiculeDTO vehiculeDTO) {
+        return vehiculeMapper.toDTO(vehiculeService.create(vehiculeMapper.fromDTO(vehiculeDTO)));
     }
 
     @Operation(summary = "Modifier un véhicule")
     @PutMapping("/{id}")
-    public Vehicule update(@PathVariable Long id, @RequestBody Vehicule vehicule) {
-        return vehiculeService.update(id, vehicule);
+    public VehiculeDTO update(@PathVariable Long id, @RequestBody VehiculeDTO vehiculeDTO) {
+        return vehiculeMapper.toDTO(
+                vehiculeService.update(id, vehiculeMapper.fromDTO(vehiculeDTO)));
     }
 
     @Operation(summary = "Supprimer un véhicule")
@@ -50,23 +53,27 @@ public class VehiculeController {
         vehiculeService.deleteById(id);
     }
 
+    @Operation(summary = "Désaffecter un véhicule de son agence")
     @PutMapping("/desaffecte/{id}")
-    public Vehicule desaffecte(@PathVariable Long id) {
-        return vehiculeService.desaffecte(id);
+    public VehiculeDTO desaffecte(@PathVariable Long id) {
+        return vehiculeMapper.toDTO(vehiculeService.desaffecte(id));
     }
 
+    @Operation(summary = "Affecter un véhicule à une agence")
     @PutMapping("/affecte/{id}/{idAgence}")
-    public Vehicule affecte(@PathVariable Long id, @PathVariable Long idAgence) {
-        return vehiculeService.affecte(id, idAgence);
+    public VehiculeDTO affecte(@PathVariable Long id, @PathVariable Long idAgence) {
+        return vehiculeMapper.toDTO(vehiculeService.affecte(id, idAgence));
     }
 
+    @Operation(summary = "Affecter un équipement à un véhicule")
     @PutMapping("/affecte-equipement/{id}/{idEquipement}")
-    public Vehicule affecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
-        return vehiculeService.affecteEquipement(id, idEquipement);
+    public VehiculeDTO affecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
+        return vehiculeMapper.toDTO(vehiculeService.affecteEquipement(id, idEquipement));
     }
 
+    @Operation(summary = "Désaffecter un équipement d'un véhicule")
     @PutMapping("/desaffecte-equipement/{id}/{idEquipement}")
-    public Vehicule desaffecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
-        return vehiculeService.desaffecteEquipement(id, idEquipement);
+    public VehiculeDTO desaffecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
+        return vehiculeMapper.toDTO(vehiculeService.desaffecteEquipement(id, idEquipement));
     }
 }

@@ -6,9 +6,9 @@ import java.math.BigDecimal;
 
 /**
  * Offre WEEKEND : tarif journalier réduit de 20%
- * @Component("WEEKEND") — clé de la Map injectée dans VehiculeServiceImpl
+ * @Component("weekend") — clé de la Map injectée dans VehiculeServiceImpl
  */
-@Component("WEEKEND")
+@Component("weekend")
 public class WeekendTarifStrategy implements VehiculeStrategie {
 
     @Override

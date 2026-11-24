@@ -8,6 +8,8 @@ import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
 
 import java.util.List;
 
@@ -18,29 +20,27 @@ import java.util.List;
 public class AgenceController {
 
     private final IAgenceService agenceService;
+    private final AgenceMapper agenceMapper;
 
-    @Operation(description = "Récupérer toutes les agences de la base de données")
-    @GetMapping("/retrieve-all-agences")
-    public List<Agence> getAgences() {
-        return agenceService.findAll();
-    }
+    @Operation(summary = "Lister les agences")
+    @GetMapping
+    public List<AgenceDTO> findAll() { return agenceService.findAllDTO(); }
 
-    @Operation(description = "Récupérer une agence par son identifiant")
-    @GetMapping("/retrieve-agence/{agence-id}")
-    public Agence retrieveAgence(@PathVariable("agence-id") Long agenceId) {
-        return agenceService.findById(agenceId);
-    }
+    @Operation(summary = "Consulter une agence")
+    @GetMapping("/{id}")
+    public AgenceDTO findById(@PathVariable Long id) { return agenceService.findByIdDTO(id); }
 
     @Operation(description = "Ajouter une nouvelle agence")
     @PostMapping("/add-agence")
-    public Agence addAgence(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO addAgence(@RequestBody AgenceDTO agenceDTO) {
+        return agenceMapper.toDTO(agenceService.create(agenceMapper.fromDTO(agenceDTO)));
     }
 
     @Operation(description = "Modifier une agence existante")
     @PutMapping("/modify-agence")
-    public Agence modifyAgence(@RequestBody Agence agence) {
-        return agenceService.update(agence.getIdAgence(), agence);
+    public AgenceDTO modifyAgence(@RequestBody AgenceDTO agenceDTO) {
+        Agence agence = agenceMapper.fromDTO(agenceDTO);
+        return agenceMapper.toDTO(agenceService.update(agence.getIdAgence(), agence));
     }
 
     @Operation(description = "Supprimer une agence par son identifiant")
@@ -60,8 +60,8 @@ public class AgenceController {
 
     @Operation(description = "Ajouter une liste d'employés à une agence")
     @PutMapping("/ajouter-employes/{agence-id}")
-    public Agence ajouterEmployes(@PathVariable("agence-id") Long agenceId,
-                                   @RequestBody List<Employe> employes) {
-        return agenceService.ajouterEmployes(agenceId, employes);
+    public AgenceDTO ajouterEmployes(@PathVariable("agence-id") Long agenceId,
+                                     @RequestBody List<Employe> employes) {
+        return agenceMapper.toDTO(agenceService.ajouterEmployes(agenceId, employes));
     }
 }

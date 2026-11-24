@@ -60,8 +60,10 @@ class ReservationServiceImplTest {
 
     @Test
     void create_shouldThrow_whenReservationIsInvalid() {
+        Reservation invalidReservation = new Reservation();
+
         assertThrows(IllegalArgumentException.class,
-                () -> reservationService.create(new Reservation()));
+                () -> reservationService.create(invalidReservation));
         verify(reservationRepository, never()).save(any());
     }
 
@@ -107,9 +109,10 @@ class ReservationServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(reservationRepository.findById(1L)).thenReturn(Optional.empty());
+        Reservation reservation = validReservation();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> reservationService.update(1L, validReservation()));
+                () -> reservationService.update(1L, reservation));
     }
 
     @Test
@@ -117,9 +120,10 @@ class ReservationServiceImplTest {
         Reservation existing = validReservation();
         existing.setIdReservation(1L);
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Reservation invalidReservation = new Reservation();
 
         assertThrows(IllegalArgumentException.class,
-                () -> reservationService.update(1L, new Reservation()));
+                () -> reservationService.update(1L, invalidReservation));
         verify(reservationRepository, never()).save(any());
     }
 

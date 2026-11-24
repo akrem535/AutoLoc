@@ -62,8 +62,10 @@ class EmployeServiceImplTest {
 
     @Test
     void create_shouldThrow_whenEmployeIsInvalid() {
+        Employe invalidEmploye = new Employe();
+
         assertThrows(IllegalArgumentException.class,
-                () -> employeService.create(new Employe()));
+                () -> employeService.create(invalidEmploye));
         verify(employeRepository, never()).save(any());
     }
 
@@ -109,9 +111,10 @@ class EmployeServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(employeRepository.findById(1L)).thenReturn(Optional.empty());
+        Employe employe = validEmploye();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> employeService.update(1L, validEmploye()));
+                () -> employeService.update(1L, employe));
     }
 
     @Test
@@ -119,9 +122,10 @@ class EmployeServiceImplTest {
         Employe existing = validEmploye();
         existing.setIdEmploye(1L);
         when(employeRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Employe invalidEmploye = new Employe();
 
         assertThrows(IllegalArgumentException.class,
-                () -> employeService.update(1L, new Employe()));
+                () -> employeService.update(1L, invalidEmploye));
         verify(employeRepository, never()).save(any());
     }
 

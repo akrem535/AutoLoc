@@ -4,8 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Client;
 import tn.esprit.autoloc.autolocapi.service.IClientService;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientMapper;
 
 import java.util.List;
 
@@ -16,29 +17,31 @@ import java.util.List;
 public class ClientController {
 
     private final IClientService clientService;
+    private final ClientMapper clientMapper;
 
     @Operation(description = "Récupérer tous les clients de la base de données")
     @GetMapping("/retrieve-all-clients")
-    public List<Client> getClients() {
-        return clientService.findAll();
+    public List<ClientDTO> getClients() {
+        return clientMapper.toDTOList(clientService.findAll());
     }
 
     @Operation(description = "Récupérer un client par son identifiant")
     @GetMapping("/retrieve-client/{client-id}")
-    public Client retrieveClient(@PathVariable("client-id") Long clientId) {
-        return clientService.findById(clientId);
+    public ClientDTO retrieveClient(@PathVariable("client-id") Long clientId) {
+        return clientMapper.toDTO(clientService.findById(clientId));
     }
 
     @Operation(description = "Ajouter un nouveau client")
     @PostMapping("/add-client")
-    public Client addClient(@RequestBody Client client) {
-        return clientService.create(client);
+    public ClientDTO addClient(@RequestBody ClientDTO clientDTO) {
+        return clientMapper.toDTO(clientService.create(clientMapper.fromDTO(clientDTO)));
     }
 
     @Operation(description = "Modifier un client existant")
     @PutMapping("/modify-client")
-    public Client modifyClient(@RequestBody Client client) {
-        return clientService.update(client.getIdClient(), client);
+    public ClientDTO modifyClient(@RequestBody ClientDTO clientDTO) {
+        return clientMapper.toDTO(
+                clientService.update(clientDTO.getIdClient(), clientMapper.fromDTO(clientDTO)));
     }
 
     @Operation(description = "Supprimer un client par son identifiant")

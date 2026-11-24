@@ -56,8 +56,10 @@ class EquipementServiceImplTest {
 
     @Test
     void create_shouldThrow_whenEquipementIsInvalid() {
+        Equipement invalidEquipement = new Equipement();
+
         assertThrows(IllegalArgumentException.class,
-                () -> equipementService.create(new Equipement()));
+                () -> equipementService.create(invalidEquipement));
         verify(equipementRepository, never()).save(any());
     }
 
@@ -103,9 +105,10 @@ class EquipementServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(equipementRepository.findById(1L)).thenReturn(Optional.empty());
+        Equipement equipement = validEquipement();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> equipementService.update(1L, validEquipement()));
+                () -> equipementService.update(1L, equipement));
     }
 
     @Test
@@ -113,9 +116,10 @@ class EquipementServiceImplTest {
         Equipement existing = validEquipement();
         existing.setIdEquipement(1L);
         when(equipementRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Equipement invalidEquipement = new Equipement();
 
         assertThrows(IllegalArgumentException.class,
-                () -> equipementService.update(1L, new Equipement()));
+                () -> equipementService.update(1L, invalidEquipement));
         verify(equipementRepository, never()).save(any());
     }
 

@@ -4,8 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Equipement;
 import tn.esprit.autoloc.autolocapi.service.IEquipementService;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementMapper;
 
 import java.util.List;
 
@@ -16,29 +17,33 @@ import java.util.List;
 public class EquipementController {
 
     private final IEquipementService equipementService;
+    private final EquipementMapper equipementMapper;
 
     @Operation(description = "Récupérer tous les équipements")
     @GetMapping("/retrieve-all-equipements")
-    public List<Equipement> getEquipements() {
-        return equipementService.findAll();
+    public List<EquipementDTO> getEquipements() {
+        return equipementMapper.toDTOList(equipementService.findAll());
     }
 
     @Operation(description = "Récupérer un équipement par son identifiant")
     @GetMapping("/retrieve-equipement/{id}")
-    public Equipement retrieveEquipement(@PathVariable Long id) {
-        return equipementService.findById(id);
+    public EquipementDTO retrieveEquipement(@PathVariable Long id) {
+        return equipementMapper.toDTO(equipementService.findById(id));
     }
 
     @Operation(description = "Ajouter un équipement")
     @PostMapping("/add-equipement")
-    public Equipement addEquipement(@RequestBody Equipement equipement) {
-        return equipementService.create(equipement);
+    public EquipementDTO addEquipement(@RequestBody EquipementDTO equipementDTO) {
+        return equipementMapper.toDTO(
+                equipementService.create(equipementMapper.fromDTO(equipementDTO)));
     }
 
     @Operation(description = "Modifier un équipement")
     @PutMapping("/modify-equipement")
-    public Equipement modifyEquipement(@RequestBody Equipement equipement) {
-        return equipementService.update(equipement.getIdEquipement(), equipement);
+    public EquipementDTO modifyEquipement(@RequestBody EquipementDTO equipementDTO) {
+        return equipementMapper.toDTO(
+                equipementService.update(equipementDTO.getIdEquipement(),
+                        equipementMapper.fromDTO(equipementDTO)));
     }
 
     @Operation(description = "Supprimer un équipement")

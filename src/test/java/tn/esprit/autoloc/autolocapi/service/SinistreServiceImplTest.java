@@ -59,8 +59,10 @@ class SinistreServiceImplTest {
 
     @Test
     void create_shouldThrow_whenSinistreIsInvalid() {
+        Sinistre invalidSinistre = new Sinistre();
+
         assertThrows(IllegalArgumentException.class,
-                () -> sinistreService.create(new Sinistre()));
+                () -> sinistreService.create(invalidSinistre));
         verify(sinistreRepository, never()).save(any());
     }
 
@@ -106,9 +108,10 @@ class SinistreServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(sinistreRepository.findById(1L)).thenReturn(Optional.empty());
+        Sinistre sinistre = validSinistre();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> sinistreService.update(1L, validSinistre()));
+                () -> sinistreService.update(1L, sinistre));
     }
 
     @Test
@@ -116,9 +119,10 @@ class SinistreServiceImplTest {
         Sinistre existing = validSinistre();
         existing.setIdSinistre(1L);
         when(sinistreRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Sinistre invalidSinistre = new Sinistre();
 
         assertThrows(IllegalArgumentException.class,
-                () -> sinistreService.update(1L, new Sinistre()));
+                () -> sinistreService.update(1L, invalidSinistre));
         verify(sinistreRepository, never()).save(any());
     }
 

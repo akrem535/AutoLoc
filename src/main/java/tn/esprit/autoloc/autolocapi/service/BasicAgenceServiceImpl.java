@@ -8,12 +8,15 @@ import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class BasicAgenceServiceImpl implements IAgenceService {
+
+    private static final String AGENCE_ENTITY_NAME = "Agence";
 
     private final IAgenceRepository agenceRepository;
 
@@ -38,7 +41,7 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public Agence findById(Long id) {
         return agenceRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Agence", String.valueOf(id)));
+            .orElseThrow(() -> new ResourceNotFoundException(AGENCE_ENTITY_NAME, String.valueOf(id)));
     }
 
     @Override
@@ -48,7 +51,8 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public Agence update(Long id, Agence agence) {
-        Agence existing = findById(id);
+        Agence existing = agenceRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(AGENCE_ENTITY_NAME, String.valueOf(id)));
         if (!check(agence, false)) {
             throw new IllegalArgumentException("Les données de l'agence sont invalides");
         }
@@ -63,14 +67,16 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public void deleteById(Long id) {
         if (!agenceRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Agence", String.valueOf(id));
+            throw new ResourceNotFoundException(AGENCE_ENTITY_NAME, String.valueOf(id));
         }
         agenceRepository.deleteById(id);
     }
 
     @Override
     public boolean hasVehicules(Long id) {
-        return !findById(id).getVehicules().isEmpty();
+        Agence agence = agenceRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(AGENCE_ENTITY_NAME, String.valueOf(id)));
+        return agence.getVehicules() != null && !agence.getVehicules().isEmpty();
     }
 
     @Override
@@ -80,6 +86,16 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public Agence ajouterEmployes(Long idAgence, List<Employe> employes) {
+        throw new UnsupportedOperationException("Utiliser AgenceServiceImpl");
+    }
+
+    @Override
+    public List<AgenceDTO> findAllDTO() {
+        throw new UnsupportedOperationException("Utiliser AgenceServiceImpl");
+    }
+
+    @Override
+    public AgenceDTO findByIdDTO(Long id) {
         throw new UnsupportedOperationException("Utiliser AgenceServiceImpl");
     }
 }

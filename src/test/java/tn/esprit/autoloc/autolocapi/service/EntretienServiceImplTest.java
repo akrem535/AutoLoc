@@ -60,8 +60,10 @@ class EntretienServiceImplTest {
 
     @Test
     void create_shouldThrow_whenEntretienIsInvalid() {
+        Entretien invalidEntretien = new Entretien();
+
         assertThrows(IllegalArgumentException.class,
-                () -> entretienService.create(new Entretien()));
+                () -> entretienService.create(invalidEntretien));
         verify(entretienRepository, never()).save(any());
     }
 
@@ -107,9 +109,10 @@ class EntretienServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(entretienRepository.findById(1L)).thenReturn(Optional.empty());
+        Entretien entretien = validEntretien();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> entretienService.update(1L, validEntretien()));
+                () -> entretienService.update(1L, entretien));
     }
 
     @Test
@@ -117,9 +120,10 @@ class EntretienServiceImplTest {
         Entretien existing = validEntretien();
         existing.setIdEntretien(1L);
         when(entretienRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Entretien invalidEntretien = new Entretien();
 
         assertThrows(IllegalArgumentException.class,
-                () -> entretienService.update(1L, new Entretien()));
+                () -> entretienService.update(1L, invalidEntretien));
         verify(entretienRepository, never()).save(any());
     }
 

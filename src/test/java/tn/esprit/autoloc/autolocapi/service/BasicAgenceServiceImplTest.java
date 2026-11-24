@@ -59,8 +59,10 @@ class BasicAgenceServiceImplTest {
 
     @Test
     void create_shouldThrow_whenAgenceIsInvalid() {
+        Agence invalidAgence = new Agence();
+
         assertThrows(IllegalArgumentException.class,
-                () -> basicAgenceService.create(new Agence()));
+                () -> basicAgenceService.create(invalidAgence));
         verify(agenceRepository, never()).save(any());
     }
 
@@ -106,9 +108,10 @@ class BasicAgenceServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(agenceRepository.findById(1L)).thenReturn(Optional.empty());
+        Agence agence = validAgence();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> basicAgenceService.update(1L, validAgence()));
+                () -> basicAgenceService.update(1L, agence));
     }
 
     @Test
@@ -149,14 +152,18 @@ class BasicAgenceServiceImplTest {
 
     @Test
     void simuler_shouldThrowUnsupportedOperation() {
+        Agence agence = validAgence();
+
         assertThrows(UnsupportedOperationException.class,
-                () -> basicAgenceService.simuler(validAgence(), 3, VehiculeOffre.STANDARD));
+                () -> basicAgenceService.simuler(agence, 3, VehiculeOffre.STANDARD));
     }
 
     @Test
     void ajouterEmployes_shouldThrowUnsupportedOperation() {
+        List<Employe> employes = List.of(new Employe());
+
         assertThrows(UnsupportedOperationException.class,
-                () -> basicAgenceService.ajouterEmployes(1L, List.of(new Employe())));
+                () -> basicAgenceService.ajouterEmployes(1L, employes));
     }
 
     @Test

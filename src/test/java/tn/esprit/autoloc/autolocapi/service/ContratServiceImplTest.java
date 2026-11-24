@@ -61,8 +61,10 @@ class ContratServiceImplTest {
 
     @Test
     void create_shouldThrow_whenContratIsInvalid() {
+        Contrat invalidContrat = new Contrat();
+
         assertThrows(IllegalArgumentException.class,
-                () -> contratService.create(new Contrat()));
+                () -> contratService.create(invalidContrat));
         verify(contratRepository, never()).save(any());
     }
 
@@ -108,9 +110,10 @@ class ContratServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(contratRepository.findById(1L)).thenReturn(Optional.empty());
+        Contrat contrat = validContrat();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> contratService.update(1L, validContrat()));
+                () -> contratService.update(1L, contrat));
     }
 
     @Test
@@ -118,9 +121,10 @@ class ContratServiceImplTest {
         Contrat existing = validContrat();
         existing.setIdContrat(1L);
         when(contratRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Contrat invalidContrat = new Contrat();
 
         assertThrows(IllegalArgumentException.class,
-                () -> contratService.update(1L, new Contrat()));
+                () -> contratService.update(1L, invalidContrat));
         verify(contratRepository, never()).save(any());
     }
 

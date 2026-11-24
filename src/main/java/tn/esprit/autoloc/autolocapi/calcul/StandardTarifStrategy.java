@@ -6,9 +6,9 @@ import java.math.BigDecimal;
 
 /**
  * Offre STANDARD : tarif journalier × nbJours (pas de réduction)
- * @Component("STANDARD") — clé de la Map injectée dans VehiculeServiceImpl
+ * @Component("standard") — clé de la Map injectée dans VehiculeServiceImpl
  */
-@Component("STANDARD")
+@Component("standard")
 public class StandardTarifStrategy implements VehiculeStrategie {
 
     @Override

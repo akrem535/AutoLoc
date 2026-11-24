@@ -4,8 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Contrat;
 import tn.esprit.autoloc.autolocapi.service.IContratService;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratMapper;
 
 import java.util.List;
 
@@ -16,29 +17,31 @@ import java.util.List;
 public class ContratController {
 
     private final IContratService contratService;
+    private final ContratMapper contratMapper;
 
     @Operation(description = "Récupérer tous les contrats de la base de données")
     @GetMapping("/retrieve-all-contrats")
-    public List<Contrat> getContrats() {
-        return contratService.findAll();
+    public List<ContratDTO> getContrats() {
+        return contratMapper.toDTOList(contratService.findAll());
     }
 
     @Operation(description = "Récupérer un contrat par son identifiant")
     @GetMapping("/retrieve-contrat/{contrat-id}")
-    public Contrat retrieveContrat(@PathVariable("contrat-id") Long contratId) {
-        return contratService.findById(contratId);
+    public ContratDTO retrieveContrat(@PathVariable("contrat-id") Long contratId) {
+        return contratMapper.toDTO(contratService.findById(contratId));
     }
 
     @Operation(description = "Ajouter un nouveau contrat")
     @PostMapping("/add-contrat")
-    public Contrat addContrat(@RequestBody Contrat contrat) {
-        return contratService.create(contrat);
+    public ContratDTO addContrat(@RequestBody ContratDTO contratDTO) {
+        return contratMapper.toDTO(contratService.create(contratMapper.fromDTO(contratDTO)));
     }
 
     @Operation(description = "Modifier un contrat existant")
     @PutMapping("/modify-contrat")
-    public Contrat modifyContrat(@RequestBody Contrat contrat) {
-        return contratService.update(contrat.getIdContrat(), contrat);
+    public ContratDTO modifyContrat(@RequestBody ContratDTO contratDTO) {
+        return contratMapper.toDTO(
+                contratService.update(contratDTO.getIdContrat(), contratMapper.fromDTO(contratDTO)));
     }
 
     @Operation(description = "Supprimer un contrat par son identifiant")

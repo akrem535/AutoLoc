@@ -4,8 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Entretien;
 import tn.esprit.autoloc.autolocapi.service.IEntretienService;
+import tn.esprit.autoloc.autolocapi.web.dto.EntretienDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.EntretienMapper;
 
 import java.util.List;
 
@@ -16,29 +17,33 @@ import java.util.List;
 public class EntretienController {
 
     private final IEntretienService entretienService;
+    private final EntretienMapper entretienMapper;
 
     @Operation(description = "Récupérer tous les entretiens de la base de données")
     @GetMapping("/retrieve-all-entretiens")
-    public List<Entretien> getEntretiens() {
-        return entretienService.findAll();
+    public List<EntretienDTO> getEntretiens() {
+        return entretienMapper.toDTOList(entretienService.findAll());
     }
 
     @Operation(description = "Récupérer un entretien par son identifiant")
     @GetMapping("/retrieve-entretien/{entretien-id}")
-    public Entretien retrieveEntretien(@PathVariable("entretien-id") Long entretienId) {
-        return entretienService.findById(entretienId);
+    public EntretienDTO retrieveEntretien(@PathVariable("entretien-id") Long entretienId) {
+        return entretienMapper.toDTO(entretienService.findById(entretienId));
     }
 
     @Operation(description = "Ajouter un nouvel entretien")
     @PostMapping("/add-entretien")
-    public Entretien addEntretien(@RequestBody Entretien entretien) {
-        return entretienService.create(entretien);
+    public EntretienDTO addEntretien(@RequestBody EntretienDTO entretienDTO) {
+        return entretienMapper.toDTO(
+                entretienService.create(entretienMapper.fromDTO(entretienDTO)));
     }
 
     @Operation(description = "Modifier un entretien existant")
     @PutMapping("/modify-entretien")
-    public Entretien modifyEntretien(@RequestBody Entretien entretien) {
-        return entretienService.update(entretien.getIdEntretien(), entretien);
+    public EntretienDTO modifyEntretien(@RequestBody EntretienDTO entretienDTO) {
+        return entretienMapper.toDTO(
+                entretienService.update(entretienDTO.getIdEntretien(),
+                        entretienMapper.fromDTO(entretienDTO)));
     }
 
     @Operation(description = "Supprimer un entretien par son identifiant")

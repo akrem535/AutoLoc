@@ -8,9 +8,9 @@ import java.math.BigDecimal;
  * Offre LONGUE_DUREE :
  * - tarif journalier réduit de 25%
  * - réduction supplémentaire de 5% si le total dépasse 2000
- * @Component("LONGUE_DUREE") — clé de la Map injectée dans VehiculeServiceImpl
+ * @Component("longueDuree") — clé de la Map injectée dans VehiculeServiceImpl
  */
-@Component("LONGUE_DUREE")
+@Component("longueDuree")
 public class LongueDureeTarifStrategy implements VehiculeStrategie {
 
     @Override

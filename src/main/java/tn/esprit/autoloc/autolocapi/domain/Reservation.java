@@ -6,6 +6,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "reservation")
@@ -51,9 +52,7 @@ public class Reservation {
     private Contrat contrat;
 
     @PrePersist
-    // S8688 desactivee : LocalDateTime.now() est acceptable dans un callback @PrePersist (faux positif)
-    @SuppressWarnings("java:S8688")
     protected void onCreate() {
-        dateCreation = LocalDateTime.now();
+        dateCreation = LocalDateTime.now(ZoneId.systemDefault());
     }
 }

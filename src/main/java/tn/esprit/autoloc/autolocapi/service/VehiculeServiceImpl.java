@@ -1,11 +1,9 @@
 package tn.esprit.autoloc.autolocapi.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.Utils;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeStrategie;
-import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
@@ -23,17 +21,18 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
     /**
      * Pattern Strategy + Spring IoC (Chap8 GoF + Chap7 SOLID OCP)
      * Spring injecte automatiquement toutes les stratégies dans la Map
-     * grâce aux @Component("STANDARD"), @Component("WEEKEND"), @Component("LONGUE_DUREE")
+     * grâce aux composants nommés standard, weekend et longueDuree
      */
-    @Autowired
-    private Map<String, VehiculeStrategie> vehiculeStrategieOffres;
+    private final Map<String, VehiculeStrategie> vehiculeStrategieOffres;
 
     public VehiculeServiceImpl(IVehiculeRepository repository,
                                 IAgenceRepository agenceRepository,
-                                IEquipementRepository equipementRepository) {
+                                IEquipementRepository equipementRepository,
+                                Map<String, VehiculeStrategie> vehiculeStrategieOffres) {
         super(repository);
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
+        this.vehiculeStrategieOffres = vehiculeStrategieOffres;
     }
 
     @Override
@@ -61,8 +60,13 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
 
     @Override
     public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
+        String beanName = switch (offre) {
+            case STANDARD -> "standard";
+            case WEEKEND -> "weekend";
+            case LONGUE_DUREE -> "longueDuree";
+        };
         return vehiculeStrategieOffres
-                .get(offre.toString())
+                .get(beanName)
                 .calcul(vehicule.getTarifJournalier(), nbJours);
     }
 

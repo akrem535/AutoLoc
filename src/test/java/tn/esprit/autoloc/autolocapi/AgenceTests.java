@@ -4,17 +4,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.CrudRepository;
 import tn.esprit.autoloc.autolocapi.domain.*;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
 
 import java.math.BigDecimal;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.fail;
 
 @SpringBootTest
@@ -59,25 +54,25 @@ public class AgenceTests {
     }
 
     @Test
-    public void basicAddAgence() { addAgence(basicAgenceRepository); }
+    void basicAddAgence() { addAgence(basicAgenceRepository); }
 
     @Test
-    public void fullAddAgence() { addAgence(fullAgenceRepository); }
+    void fullAddAgence() { addAgence(fullAgenceRepository); }
 
     @Test
-    public void basicLoadAgence() { fail("Disabled"); }
+    void basicLoadAgence() { fail("Disabled"); }
 
     @Test
-    public void fullLoadAgence() { fail("Disabled"); }
+    void fullLoadAgence() { fail("Disabled"); }
 
     @Test
-    public void loadSortedAgences() { fail("Disabled"); }
+    void loadSortedAgences() { fail("Disabled"); }
 
     @Test
-    public void loadPagedAgences() { fail("Disabled"); }
+    void loadPagedAgences() { fail("Disabled"); }
 
     @Test
-    public void createAgence() { fail("Disabled"); }
+    void createAgence() { fail("Disabled"); }
 }
 
 @Disabled

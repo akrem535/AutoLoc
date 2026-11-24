@@ -112,9 +112,10 @@ class ClientServiceImplTest {
     @Test
     void update_shouldThrow_whenNotFound() {
         when(clientRepository.findById(1L)).thenReturn(Optional.empty());
+        Client client = validClient();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> clientService.update(1L, validClient()));
+                () -> clientService.update(1L, client));
     }
 
     @Test
@@ -122,9 +123,10 @@ class ClientServiceImplTest {
         Client existing = validClient();
         existing.setIdClient(1L);
         when(clientRepository.findById(1L)).thenReturn(Optional.of(existing));
+        Client invalidClient = new Client();
 
         assertThrows(IllegalArgumentException.class,
-                () -> clientService.update(1L, new Client()));
+                () -> clientService.update(1L, invalidClient));
         verify(clientRepository, never()).save(any());
     }
 

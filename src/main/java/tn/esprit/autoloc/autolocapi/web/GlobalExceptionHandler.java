@@ -28,9 +28,5 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
-
-    // Désactivé temporairement pour compatibilité SpringDoc
-    // @ExceptionHandler(Exception.class)
-    // public ResponseEntity<ErrorResponse> handleGeneralException(...)
 }
 
