@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -35,13 +36,13 @@ public class VehiculeController {
     @Operation(summary = "Ajouter un véhicule")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public VehiculeDTO create(@RequestBody VehiculeDTO vehiculeDTO) {
+    public VehiculeDTO create(@Valid @RequestBody VehiculeDTO vehiculeDTO) {
         return vehiculeMapper.toDTO(vehiculeService.create(vehiculeMapper.fromDTO(vehiculeDTO)));
     }
 
     @Operation(summary = "Modifier un véhicule")
     @PutMapping("/{id}")
-    public VehiculeDTO update(@PathVariable Long id, @RequestBody VehiculeDTO vehiculeDTO) {
+    public VehiculeDTO update(@PathVariable Long id, @Valid @RequestBody VehiculeDTO vehiculeDTO) {
         return vehiculeMapper.toDTO(
                 vehiculeService.update(id, vehiculeMapper.fromDTO(vehiculeDTO)));
     }
