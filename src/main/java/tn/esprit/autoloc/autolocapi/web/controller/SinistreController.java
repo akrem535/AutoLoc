@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.ISinistreService;
@@ -33,13 +34,13 @@ public class SinistreController {
 
     @Operation(description = "Ajouter un nouveau sinistre")
     @PostMapping("/add-sinistre")
-    public SinistreDTO addSinistre(@RequestBody SinistreDTO sinistreDTO) {
+    public SinistreDTO addSinistre(@Valid @RequestBody SinistreDTO sinistreDTO) {
         return sinistreMapper.toDTO(sinistreService.create(sinistreMapper.fromDTO(sinistreDTO)));
     }
 
     @Operation(description = "Modifier un sinistre existant")
     @PutMapping("/modify-sinistre")
-    public SinistreDTO modifySinistre(@RequestBody SinistreDTO sinistreDTO) {
+    public SinistreDTO modifySinistre(@Valid @RequestBody SinistreDTO sinistreDTO) {
         return sinistreMapper.toDTO(
                 sinistreService.update(sinistreDTO.getIdSinistre(),
                         sinistreMapper.fromDTO(sinistreDTO)));

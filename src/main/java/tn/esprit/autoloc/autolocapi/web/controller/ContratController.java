@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.IContratService;
@@ -33,13 +34,13 @@ public class ContratController {
 
     @Operation(description = "Ajouter un nouveau contrat")
     @PostMapping("/add-contrat")
-    public ContratDTO addContrat(@RequestBody ContratDTO contratDTO) {
+    public ContratDTO addContrat(@Valid @RequestBody ContratDTO contratDTO) {
         return contratMapper.toDTO(contratService.create(contratMapper.fromDTO(contratDTO)));
     }
 
     @Operation(description = "Modifier un contrat existant")
     @PutMapping("/modify-contrat")
-    public ContratDTO modifyContrat(@RequestBody ContratDTO contratDTO) {
+    public ContratDTO modifyContrat(@Valid @RequestBody ContratDTO contratDTO) {
         return contratMapper.toDTO(
                 contratService.update(contratDTO.getIdContrat(), contratMapper.fromDTO(contratDTO)));
     }

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.IEmployeService;
@@ -33,13 +34,13 @@ public class EmployeController {
 
     @Operation(description = "Ajouter un nouvel employé")
     @PostMapping("/add-employe")
-    public EmployeDTO addEmploye(@RequestBody EmployeDTO employeDTO) {
+    public EmployeDTO addEmploye(@Valid @RequestBody EmployeDTO employeDTO) {
         return employeMapper.toDTO(employeService.create(employeMapper.fromDTO(employeDTO)));
     }
 
     @Operation(description = "Modifier un employé existant")
     @PutMapping("/modify-employe")
-    public EmployeDTO modifyEmploye(@RequestBody EmployeDTO employeDTO) {
+    public EmployeDTO modifyEmploye(@Valid @RequestBody EmployeDTO employeDTO) {
         return employeMapper.toDTO(
                 employeService.update(employeDTO.getIdEmploye(), employeMapper.fromDTO(employeDTO)));
     }

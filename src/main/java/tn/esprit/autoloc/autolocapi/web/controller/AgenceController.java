@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
@@ -32,13 +33,13 @@ public class AgenceController {
 
     @Operation(description = "Ajouter une nouvelle agence")
     @PostMapping("/add-agence")
-    public AgenceDTO addAgence(@RequestBody AgenceDTO agenceDTO) {
+    public AgenceDTO addAgence(@Valid @RequestBody AgenceDTO agenceDTO) {
         return agenceMapper.toDTO(agenceService.create(agenceMapper.fromDTO(agenceDTO)));
     }
 
     @Operation(description = "Modifier une agence existante")
     @PutMapping("/modify-agence")
-    public AgenceDTO modifyAgence(@RequestBody AgenceDTO agenceDTO) {
+    public AgenceDTO modifyAgence(@Valid @RequestBody AgenceDTO agenceDTO) {
         Agence agence = agenceMapper.fromDTO(agenceDTO);
         return agenceMapper.toDTO(agenceService.update(agence.getIdAgence(), agence));
     }

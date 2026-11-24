@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.IEntretienService;
@@ -33,14 +34,14 @@ public class EntretienController {
 
     @Operation(description = "Ajouter un nouvel entretien")
     @PostMapping("/add-entretien")
-    public EntretienDTO addEntretien(@RequestBody EntretienDTO entretienDTO) {
+    public EntretienDTO addEntretien(@Valid @RequestBody EntretienDTO entretienDTO) {
         return entretienMapper.toDTO(
                 entretienService.create(entretienMapper.fromDTO(entretienDTO)));
     }
 
     @Operation(description = "Modifier un entretien existant")
     @PutMapping("/modify-entretien")
-    public EntretienDTO modifyEntretien(@RequestBody EntretienDTO entretienDTO) {
+    public EntretienDTO modifyEntretien(@Valid @RequestBody EntretienDTO entretienDTO) {
         return entretienMapper.toDTO(
                 entretienService.update(entretienDTO.getIdEntretien(),
                         entretienMapper.fromDTO(entretienDTO)));

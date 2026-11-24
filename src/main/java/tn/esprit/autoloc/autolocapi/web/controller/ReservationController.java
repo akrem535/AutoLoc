@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.IReservationService;
@@ -33,14 +34,14 @@ public class ReservationController {
 
     @Operation(description = "Ajouter une nouvelle réservation")
     @PostMapping("/add-reservation")
-    public ReservationDTO addReservation(@RequestBody ReservationDTO reservationDTO) {
+    public ReservationDTO addReservation(@Valid @RequestBody ReservationDTO reservationDTO) {
         return reservationMapper.toDTO(
                 reservationService.create(reservationMapper.fromDTO(reservationDTO)));
     }
 
     @Operation(description = "Modifier une réservation existante")
     @PutMapping("/modify-reservation")
-    public ReservationDTO modifyReservation(@RequestBody ReservationDTO reservationDTO) {
+    public ReservationDTO modifyReservation(@Valid @RequestBody ReservationDTO reservationDTO) {
         return reservationMapper.toDTO(
                 reservationService.update(reservationDTO.getIdReservation(),
                         reservationMapper.fromDTO(reservationDTO)));

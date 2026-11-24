@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.IEquipementService;
@@ -33,14 +34,14 @@ public class EquipementController {
 
     @Operation(description = "Ajouter un équipement")
     @PostMapping("/add-equipement")
-    public EquipementDTO addEquipement(@RequestBody EquipementDTO equipementDTO) {
+    public EquipementDTO addEquipement(@Valid @RequestBody EquipementDTO equipementDTO) {
         return equipementMapper.toDTO(
                 equipementService.create(equipementMapper.fromDTO(equipementDTO)));
     }
 
     @Operation(description = "Modifier un équipement")
     @PutMapping("/modify-equipement")
-    public EquipementDTO modifyEquipement(@RequestBody EquipementDTO equipementDTO) {
+    public EquipementDTO modifyEquipement(@Valid @RequestBody EquipementDTO equipementDTO) {
         return equipementMapper.toDTO(
                 equipementService.update(equipementDTO.getIdEquipement(),
                         equipementMapper.fromDTO(equipementDTO)));

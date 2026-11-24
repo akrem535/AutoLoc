@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.service.IClientService;
@@ -33,13 +34,13 @@ public class ClientController {
 
     @Operation(description = "Ajouter un nouveau client")
     @PostMapping("/add-client")
-    public ClientDTO addClient(@RequestBody ClientDTO clientDTO) {
+    public ClientDTO addClient(@Valid @RequestBody ClientDTO clientDTO) {
         return clientMapper.toDTO(clientService.create(clientMapper.fromDTO(clientDTO)));
     }
 
     @Operation(description = "Modifier un client existant")
     @PutMapping("/modify-client")
-    public ClientDTO modifyClient(@RequestBody ClientDTO clientDTO) {
+    public ClientDTO modifyClient(@Valid @RequestBody ClientDTO clientDTO) {
         return clientMapper.toDTO(
                 clientService.update(clientDTO.getIdClient(), clientMapper.fromDTO(clientDTO)));
     }
