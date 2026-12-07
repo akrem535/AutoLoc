@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import jakarta.servlet.http.HttpServletRequest;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.exception.MultipleChoicesException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -34,6 +35,23 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(MultipleChoicesException.class)
+    public ResponseEntity<ErrorResponse> handleMultipleChoices(
+            MultipleChoicesException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZoneId.systemDefault()),
+                HttpStatus.MULTIPLE_CHOICES.value(),
+                "Multiple Choices",
+                ex.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.MULTIPLE_CHOICES);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -11,7 +11,9 @@ import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.exception.MultipleChoicesException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.repository.dto.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
 
@@ -96,6 +98,49 @@ class AgenceServiceImplTest {
         when(agenceRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> agenceService.findByIdDTO(99L));
+    }
+
+    @Test
+    void findByNom_shouldReturnAgence_whenNameIsUnique() {
+        Agence agence = validAgence();
+        when(agenceRepository.findByNom("Agence Ariana")).thenReturn(List.of(agence));
+
+        assertSame(agence, agenceService.findByNom("Agence Ariana"));
+    }
+
+    @Test
+    void findByNom_shouldThrowNotFound_whenNameDoesNotExist() {
+        when(agenceRepository.findByNom("Agence inconnue")).thenReturn(List.of());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> agenceService.findByNom("Agence inconnue"));
+    }
+
+    @Test
+    void findByNom_shouldThrowMultipleChoices_whenNameIsNotUnique() {
+        when(agenceRepository.findByNom("Agence Ariana"))
+                .thenReturn(List.of(validAgence(), validAgence()));
+
+        assertThrows(MultipleChoicesException.class,
+                () -> agenceService.findByNom("Agence Ariana"));
+    }
+
+    @Test
+    void findByAdresseContaining_shouldReturnMatchingAgences() {
+        List<Agence> agences = List.of(validAgence());
+        when(agenceRepository.findByAdresseContaining("Hedi")).thenReturn(agences);
+
+        assertSame(agences, agenceService.findByAdresseContaining("Hedi"));
+    }
+
+    @Test
+    void findAllWithVehicleCount_shouldReturnRepositoryResults() {
+        List<AgenceVehiculeCountDTO> results = List.of(
+                new AgenceVehiculeCountDTO(1L, "Agence A", "Adresse", "Tunis",
+                        null, null, 3, 2L));
+        when(agenceRepository.findAllWithVehicleCount()).thenReturn(results);
+
+        assertSame(results, agenceService.findAllWithVehicleCount());
     }
 
     @Test

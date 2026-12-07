@@ -2,7 +2,6 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
@@ -31,15 +30,27 @@ public class AgenceController {
     @GetMapping("/{id}")
     public AgenceDTO findById(@PathVariable Long id) { return agenceService.findByIdDTO(id); }
 
+    @Operation(summary = "Rechercher une agence par nom")
+    @PostMapping("/findByNom")
+    public AgenceDTO findByNom(@RequestParam String nom) {
+        return agenceMapper.toDTO(agenceService.findByNom(nom));
+    }
+
+    @Operation(summary = "Rechercher les agences par fragment d'adresse")
+    @PostMapping({"/findByAdresse", "/searchByAdresse"})
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return agenceMapper.toDTOList(agenceService.findByAdresseContaining(adresse));
+    }
+
     @Operation(description = "Ajouter une nouvelle agence")
     @PostMapping("/add-agence")
-    public AgenceDTO addAgence(@Valid @RequestBody AgenceDTO agenceDTO) {
+    public AgenceDTO addAgence(@RequestBody AgenceDTO agenceDTO) {
         return agenceMapper.toDTO(agenceService.create(agenceMapper.fromDTO(agenceDTO)));
     }
 
     @Operation(description = "Modifier une agence existante")
     @PutMapping("/modify-agence")
-    public AgenceDTO modifyAgence(@Valid @RequestBody AgenceDTO agenceDTO) {
+    public AgenceDTO modifyAgence(@RequestBody AgenceDTO agenceDTO) {
         Agence agence = agenceMapper.fromDTO(agenceDTO);
         return agenceMapper.toDTO(agenceService.update(agence.getIdAgence(), agence));
     }

@@ -12,6 +12,7 @@ import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -89,6 +90,18 @@ class ContratServiceImplTest {
         when(contratRepository.findAll()).thenReturn(List.of(validContrat(), validContrat()));
 
         assertEquals(2, contratService.findAll().size());
+    }
+
+    @Test
+    void findContratsSignesCetteAnnee_shouldQueryTheCurrentCalendarYear() {
+        List<Contrat> contrats = List.of(validContrat());
+        when(contratRepository.findCreatedBetween(any(LocalDateTime.class),
+                any(LocalDateTime.class))).thenReturn(contrats);
+        LocalDateTime startOfYear = LocalDate.now().withDayOfYear(1).atStartOfDay();
+
+        assertSame(contrats, contratService.findContratsSignesCetteAnnee());
+
+        verify(contratRepository).findCreatedBetween(startOfYear, startOfYear.plusYears(1));
     }
 
     @Test

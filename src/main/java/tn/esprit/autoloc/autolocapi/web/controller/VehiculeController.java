@@ -10,6 +10,7 @@ import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
 import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.VehiculeMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "Gestion des Véhicules")
@@ -25,6 +26,15 @@ public class VehiculeController {
     @GetMapping
     public List<VehiculeDTO> getVehicules() {
         return vehiculeMapper.toDTOList(vehiculeService.findAll());
+    }
+
+    @Operation(summary = "Récupérer les véhicules au tarif journalier supérieur ou égal au seuil")
+    @PostMapping({"/findByTarifJournalier", "/tarif-journalier"})
+    public List<VehiculeDTO> findByTarifJournalier(
+            @RequestParam("minimum") BigDecimal minimum) {
+        return vehiculeMapper.toDTOList(
+                vehiculeService.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(
+                        minimum));
     }
 
     @Operation(summary = "Récupérer un véhicule par son id")

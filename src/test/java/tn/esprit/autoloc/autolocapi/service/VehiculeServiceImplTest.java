@@ -21,6 +21,8 @@ import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +76,44 @@ class VehiculeServiceImplTest {
     }
 
     @Test
+    void create_shouldClearAgenceWithoutId() {
+        Vehicule v = validVehicule();
+        v.setAgence(new Agence());
+        when(vehiculeRepository.save(v)).thenReturn(v);
+
+        vehiculeService.create(v);
+
+        assertNull(v.getAgence());
+    }
+
+    @Test
+    void create_shouldUsePersistedAgenceWhenIdIsProvided() {
+        Vehicule v = validVehicule();
+        Agence agence = new Agence();
+        agence.setIdAgence(1L);
+        v.setAgence(new Agence());
+        v.getAgence().setIdAgence(1L);
+        when(agenceRepository.findById(1L)).thenReturn(Optional.of(agence));
+        when(vehiculeRepository.save(v)).thenReturn(v);
+
+        vehiculeService.create(v);
+
+        assertSame(agence, v.getAgence());
+    }
+
+    @Test
+    void create_shouldThrowWhenAgenceIdDoesNotExist() {
+        Vehicule v = validVehicule();
+        Agence agence = new Agence();
+        agence.setIdAgence(99L);
+        v.setAgence(agence);
+        when(agenceRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> vehiculeService.create(v));
+        verify(vehiculeRepository, never()).save(any());
+    }
+
+    @Test
     void create_shouldThrow_whenIdIsNotNull() {
         Vehicule v = validVehicule();
         v.setIdVehicule(1L);
@@ -112,6 +152,92 @@ class VehiculeServiceImplTest {
         when(vehiculeRepository.findAll()).thenReturn(List.of(validVehicule(), validVehicule()));
 
         assertEquals(2, vehiculeService.findAll().size());
+    }
+
+    @Test
+    void findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc_shouldReturnRepositoryResults() {
+        BigDecimal tarifMinimum = new BigDecimal("100.00");
+        List<Vehicule> vehicules = List.of(validVehicule(), validVehicule());
+        when(vehiculeRepository
+                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMinimum))
+                .thenReturn(vehicules);
+
+        assertSame(vehicules,
+                vehiculeService.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(
+                        tarifMinimum));
+    }
+
+    @Test
+    void findVehiculeByImmatriculation_shouldReturnVehicle_whenFound() {
+        Vehicule vehicule = validVehicule();
+        when(vehiculeRepository.findByImmatriculationExact("TU-100"))
+                .thenReturn(Optional.of(vehicule));
+
+        assertSame(vehicule, vehiculeService.findVehiculeByImmatriculation("TU-100"));
+    }
+
+    @Test
+    void findVehiculeByImmatriculation_shouldThrow_whenNotFound() {
+        when(vehiculeRepository.findByImmatriculationExact("TU-UNKNOWN"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> vehiculeService.findVehiculeByImmatriculation("TU-UNKNOWN"));
+    }
+
+    @Test
+    void findVehiculesByAgenceEffectifGreaterThanEqual_shouldDelegateToRepository() {
+        List<Vehicule> vehicules = List.of(validVehicule());
+        when(vehiculeRepository.findVehiculesByAgenceEffectifGreaterThanEqual(5))
+                .thenReturn(vehicules);
+
+        assertSame(vehicules, vehiculeService.findVehiculesByAgenceEffectifGreaterThanEqual(5));
+    }
+
+    @Test
+    void findAllMarques_shouldDelegateToRepository() {
+        List<String> marques = List.of("Honda", "Toyota");
+        when(vehiculeRepository.findAllMarques()).thenReturn(marques);
+
+        assertSame(marques, vehiculeService.findAllMarques());
+    }
+
+    @Test
+    void findVehiculesWithTarifAboveAverage_shouldDelegateToRepository() {
+        List<Vehicule> vehicules = List.of(validVehicule());
+        when(vehiculeRepository.findVehiculesWithTarifAboveAverage()).thenReturn(vehicules);
+
+        assertSame(vehicules, vehiculeService.findVehiculesWithTarifAboveAverage());
+    }
+
+    @Test
+    void createDefaultVehicule_shouldCreateVehicleWithCurrentDateInUniquePlate() {
+        when(vehiculeRepository.save(any(Vehicule.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicule created = vehiculeService.createDefaultVehicule();
+
+        String datePrefix = "AUTO-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
+        assertEquals(datePrefix, created.getImmatriculation());
+        assertEquals("Toyota", created.getMarque());
+        assertEquals("Yaris", created.getModele());
+        assertEquals(CategorieVehicule.CITADINE, created.getCategorie());
+        assertEquals(new BigDecimal("100.00"), created.getTarifJournalier());
+        assertEquals(StatutVehicule.DISPONIBLE, created.getStatut());
+        verify(vehiculeRepository).save(created);
+    }
+
+    @Test
+    void createDefaultVehicule_shouldAddSuffixWhenDatePlateAlreadyExists() {
+        String base = "AUTO-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
+        when(vehiculeRepository.existsByImmatriculation(base)).thenReturn(true);
+        when(vehiculeRepository.existsByImmatriculation(base + "-1")).thenReturn(false);
+        when(vehiculeRepository.save(any(Vehicule.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicule created = vehiculeService.createDefaultVehicule();
+
+        assertEquals(base + "-1", created.getImmatriculation());
     }
 
     @Test

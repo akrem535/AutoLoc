@@ -7,7 +7,9 @@ import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.exception.MultipleChoicesException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.repository.dto.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
 
 import java.util.List;
@@ -42,6 +44,28 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     public Agence findById(Long id) {
         return agenceRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(AGENCE_ENTITY_NAME, String.valueOf(id)));
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        List<Agence> agences = agenceRepository.findByNom(nom);
+        if (agences.isEmpty()) {
+            throw new ResourceNotFoundException(AGENCE_ENTITY_NAME, "nom", nom);
+        }
+        if (agences.size() > 1) {
+            throw new MultipleChoicesException(AGENCE_ENTITY_NAME, "nom", nom);
+        }
+        return agences.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return agenceRepository.findByAdresseContaining(adresse);
+    }
+
+    @Override
+    public List<AgenceVehiculeCountDTO> findAllWithVehicleCount() {
+        return agenceRepository.findAllWithVehicleCount();
     }
 
     @Override

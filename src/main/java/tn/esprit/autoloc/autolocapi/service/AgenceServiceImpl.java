@@ -7,8 +7,11 @@ import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.exception.MultipleChoicesException;
 import tn.esprit.autoloc.autolocapi.io.ISimuler;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.repository.dto.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
 
@@ -22,6 +25,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
     private final AgenceMapper agenceMapper;
+    private final IAgenceRepository agenceRepository;
 
     public AgenceServiceImpl(IAgenceRepository repository,
                               IVehiculeService vehiculeService,
@@ -31,6 +35,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         this.vehiculeService = vehiculeService;
         this.employeService = employeService;
         this.agenceMapper = agenceMapper;
+        this.agenceRepository = repository;
     }
 
     @Override
@@ -63,6 +68,28 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     @Override
     public AgenceDTO findByIdDTO(Long id) {
         return agenceMapper.toDTO(super.findById(id));
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        var list = agenceRepository.findByNom(nom);
+        if (list.isEmpty()) {
+            throw new ResourceNotFoundException(getEntityName(), "Nom", nom);
+        }
+        if (list.size() > 1) {
+            throw new MultipleChoicesException(getEntityName(), "Nom", nom);
+        }
+        return list.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return agenceRepository.findByAdresseContaining(adresse);
+    }
+
+    @Override
+    public List<AgenceVehiculeCountDTO> findAllWithVehicleCount() {
+        return agenceRepository.findAllWithVehicleCount();
     }
 
     @Override
